@@ -26,11 +26,27 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<GalleryImage> GalleryImages => Set<GalleryImage>();
     public DbSet<FeaturedContent> FeaturedContents => Set<FeaturedContent>();
     public DbSet<AuthVerificationCode> AuthVerificationCodes => Set<AuthVerificationCode>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Region> Regions => Set<Region>();
+    public DbSet<Tag> Tags => Set<Tag>();
+    public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
+    public DbSet<AiConfig> AiConfigs => Set<AiConfig>();
+    public DbSet<PromptTemplate> PromptTemplates => Set<PromptTemplate>();
+    public DbSet<AiConversation> AiConversations => Set<AiConversation>();
+    public DbSet<AiMessage> AiMessages => Set<AiMessage>();
+    public DbSet<AiEvaluation> AiEvaluations => Set<AiEvaluation>();
+    public DbSet<DestinationTag> DestinationTags => Set<DestinationTag>();
+    public DbSet<ArticleTag> ArticleTags => Set<ArticleTag>();
+    public DbSet<KnowledgeDocument> KnowledgeDocuments => Set<KnowledgeDocument>();
+    public DbSet<KnowledgeChunk> KnowledgeChunks => Set<KnowledgeChunk>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresExtension("vector");
         modelBuilder.HasPostgresExtension("pgcrypto");
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         modelBuilder.Entity<Role>(e =>
         {

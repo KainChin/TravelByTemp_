@@ -14,7 +14,7 @@ abstract final class ApiConfig {
     if (_overrideBaseUrl.isNotEmpty) return _overrideBaseUrl;
     if (kIsWeb) return 'http://localhost:$port';
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://192.168.1.26:$port';
+      return 'http://10.87.16.164:$port';
     }
     return 'http://localhost:$port';
   }

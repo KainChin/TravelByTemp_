@@ -299,6 +299,22 @@ class ChatProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void cancelPending() {
+    _chatService.cancelAll();
+    _isLoading = false;
+    _isTyping = false;
+    _errorMessage = null;
+    _messages.add(
+      ChatMessage(
+        id: _generateId(),
+        message: '⏹ Đã dừng yêu cầu. Bạn có thể nhắn lại.',
+        sender: MessageSender.ai,
+        timestamp: DateTime.now(),
+      ),
+    );
+    notifyListeners();
+  }
+
   void dismissError() {
     _errorMessage = null;
   }

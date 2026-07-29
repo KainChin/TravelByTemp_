@@ -21,6 +21,7 @@ const vi = {
     seo: 'SEO',
     recycleBin: 'Thùng rác',
     settings: 'Cài đặt',
+    ai: 'Cấu hình AI & RAG',
   },
   brand: {
     title: 'AI Travel Admin',

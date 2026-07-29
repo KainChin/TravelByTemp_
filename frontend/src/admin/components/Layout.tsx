@@ -32,6 +32,8 @@ export const NAV_ITEMS = [
   { id: 'tags' },
   { id: 'seo' },
   { id: 'recycleBin' },
+  { id: 'ai' },
+  { id: 'settings' },
 ] as const;
 
 type Props = {

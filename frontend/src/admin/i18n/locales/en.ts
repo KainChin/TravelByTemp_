@@ -21,6 +21,7 @@ const en = {
     seo: 'SEO',
     recycleBin: 'Recycle Bin',
     settings: 'Settings',
+    ai: 'AI & RAG Settings',
   },
   brand: {
     title: 'AI Travel Admin',

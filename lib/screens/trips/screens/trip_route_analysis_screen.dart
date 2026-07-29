@@ -13,7 +13,6 @@ import '../models/route_analysis.dart';
 import '../services/trip_itinerary_service.dart';
 import '../../../core/widgets/vietai_scope.dart';
 import 'trip_itinerary_result_screen.dart';
-import '../../../../services/groq_service.dart';
 
 part 'route_analysis/trip_route_analysis_map.dart';
 part 'route_analysis/trip_route_analysis_layout.dart';
@@ -68,45 +67,10 @@ class _TripRouteAnalysisScreenState extends State<TripRouteAnalysisScreen> {
 
   Future<void> _generateItinerary() async {
     if (_isGenerating) return;
-
-    // Hard stop if budget is exceeded, just in case they ignored the warning
-    if (_analysis.estimatedRouteCostVnd * 2 > widget.budgetPerPerson) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Row(
-            children: [
-              Icon(Icons.warning_amber_rounded, color: Colors.red),
-              SizedBox(width: 8),
-              Text('Vượt Quá Ngân Sách', style: TextStyle(color: Colors.red)),
-            ],
-          ),
-          content: const Text(
-            'Chi phí di chuyển khứ hồi ước tính đã vượt quá tổng ngân sách chuyến đi của bạn.\n\nVui lòng chọn lại phương tiện rẻ hơn (hoặc điều chỉnh lại ngân sách) để AI có thể thiết kế hành trình!',
-          ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Đã Hiểu', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
-
     setState(() => _isGenerating = true);
     final token = VietaiScope.of(context).auth?.accessToken;
     final service = TripItineraryService(authToken: token);
     try {
-      final destinationNames = _analysis.destinations.map((d) => d.destination.name).join(', ');
-      final strictPrompt = 'CHÚ Ý QUAN TRỌNG: Chỉ được phép gợi ý và lên lịch các địa điểm vui chơi, ăn uống nằm TRONG PHẠM VI các tỉnh/thành phố đích đến ($destinationNames). TUYỆT ĐỐI KHÔNG gợi ý các địa điểm ở tỉnh khác hoặc lan man ra ngoài khu vực đã chọn.';
-      
-      final finalRequest = (widget.specialRequest != null && widget.specialRequest!.isNotEmpty)
-          ? '${widget.specialRequest}. $strictPrompt'
-          : strictPrompt;
-
       final result = await service.generate(
         destinations: _analysis.destinations,
         departureDate: widget.departureDate,
@@ -116,7 +80,7 @@ class _TripRouteAnalysisScreenState extends State<TripRouteAnalysisScreen> {
         departurePoint: _analysis.departure.name,
         travelGroup: widget.travelGroup,
         interests: widget.interests,
-        specialRequest: finalRequest,
+        specialRequest: widget.specialRequest,
         routeLegs: _analysis.legs,
       );
       if (!mounted) return;
@@ -240,7 +204,7 @@ class _TripRouteAnalysisScreenState extends State<TripRouteAnalysisScreen> {
     ];
   }
 
-  void _changeLegMode(RouteLeg leg, TransportOption option) async {
+  void _changeLegMode(RouteLeg leg, TransportOption option) {
     final updated = _analysis.legs.map((item) {
       if (item.order != leg.order) return item;
       return item.copyWith(
@@ -257,57 +221,7 @@ class _TripRouteAnalysisScreenState extends State<TripRouteAnalysisScreen> {
             .toList(),
       );
     }).toList();
-    
-    final newAnalysis = _analysis.copyWith(legs: updated);
-    setState(() => _analysis = newAnalysis);
-
-    if (newAnalysis.estimatedRouteCostVnd * 2 > widget.budgetPerPerson) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Row(
-            children: [
-              Icon(Icons.warning_amber_rounded, color: Colors.red),
-              SizedBox(width: 8),
-              Text('Vượt Quá Ngân Sách', style: TextStyle(color: Colors.red)),
-            ],
-          ),
-          content: const Text(
-            'Chi phí di chuyển khứ hồi ước tính đã vượt quá tổng ngân sách chuyến đi của bạn.\n\nVui lòng chọn lại phương tiện rẻ hơn (hoặc điều chỉnh lại ngân sách) để AI có thể thiết kế hành trình!',
-          ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Đã hiểu', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-          ],
-        ),
-      );
-    } else if (newAnalysis.estimatedRouteCostVnd > widget.budgetPerPerson * 0.8) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Row(
-            children: [
-              Icon(Icons.info_outline, color: Colors.orange),
-              SizedBox(width: 8),
-              Text('Gợi Ý Tối Ưu Chi Phí', style: TextStyle(color: Colors.orange)),
-            ],
-          ),
-          content: const Text(
-            'Chi phí di chuyển đang chiếm hơn 80% tổng ngân sách chuyến đi của bạn. Điều này có thể khiến bạn không còn nhiều tiền cho việc ăn uống, khách sạn và vui chơi.\n\nBạn có muốn đổi sang phương tiện rẻ hơn để tối ưu chi phí không?',
-          ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Đã hiểu', style: TextStyle(color: Colors.grey)),
-            ),
-          ],
-        ),
-      );
-    }
+    setState(() => _analysis = _analysis.copyWith(legs: updated));
   }
 }
 
