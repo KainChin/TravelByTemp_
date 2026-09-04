@@ -74,7 +74,7 @@ public class KnowledgeChunkConfiguration : IEntityTypeConfiguration<KnowledgeChu
         builder.Property(x => x.DocumentId).HasColumnName("document_id");
         builder.Property(x => x.Content).HasColumnName("content");
         builder.Property(x => x.ChunkIndex).HasColumnName("chunk_index");
-        builder.Property(x => x.Embedding).HasColumnName("embedding").HasColumnType("vector(384)");
+        builder.Property(x => x.Embedding).HasColumnName("embedding").HasColumnType("real[]");
 
         builder.HasOne(x => x.Document)
             .WithMany(d => d.Chunks)

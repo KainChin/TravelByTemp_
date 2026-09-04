@@ -302,6 +302,15 @@ export function ArrowLeftIcon(props: IconProps) {
   );
 }
 
+export function SparklesIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3c.5 3.5 2.5 5.5 6 6-3.5.5-5.5 2.5-6 6-.5-3.5-2.5-5.5-6-6 3.5-.5 5.5-2.5 6-6Z" />
+      <path d="M19 15c.3 1.8 1.2 2.7 3 3-1.8.3-2.7 1.2-3 3-.3-1.8-1.2-2.7-3-3 1.8-.3 2.7-1.2 3-3Z" />
+    </Icon>
+  );
+}
+
 export const NAV_ICON_MAP = {
   dashboard: LayoutDashboardIcon,
   destinations: MapPinIcon,
@@ -318,6 +327,7 @@ export const NAV_ICON_MAP = {
   tags: BellIcon,
   seo: ShieldCheckIcon,
   recycleBin: ClockIcon,
+  ai: SparklesIcon,
   settings: LogoIcon,
 } as const;
 
